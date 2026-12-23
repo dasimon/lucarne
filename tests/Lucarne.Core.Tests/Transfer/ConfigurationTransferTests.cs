@@ -85,7 +85,7 @@ public sealed class ConfigurationTransferTests
         off.RedirectWebAuthn = false;
 
         var document = RoundTrip(ConfigurationTransfer.Build([off], [], [], Now));
-        ConfigurationTransfer.Apply(ConfigurationTransfer.Plan(document, [], [], []), connections, workspaces, new ImportResult());
+        ConfigurationTransfer.Apply(ConfigurationTransfer.Plan(document, [], []), connections, workspaces, new ImportResult());
 
         Assert.False(Assert.Single(document.Connections).RedirectWebAuthn);
         Assert.False(Assert.Single(connections.GetAll()).RedirectWebAuthn);
@@ -108,18 +108,26 @@ public sealed class ConfigurationTransferTests
     }
 
     [Fact]
-    public void Import_links_a_credential_with_the_same_label_and_names_the_missing_ones()
+    public void Import_never_attaches_a_local_credential_even_with_the_same_label()
     {
         var document = RoundTrip(ConfigurationTransfer.Build(
-            [Sql(1, 10), Sql(2, 11).Also(c => c.Name = "APP")],
+            [Sql(1, 10)], [Credential(10, "Domain admin")], [], Now));
+
+        var plan = ConfigurationTransfer.Plan(document, [], []);
+
+        Assert.Null(Assert.Single(plan.Connections).Connection.CredentialId);
+    }
+
+    [Fact]
+    public void The_credentials_new_connections_used_are_named_once_each()
+    {
+        var document = RoundTrip(ConfigurationTransfer.Build(
+            [Sql(1, 10), Sql(2, 11).Also(c => c.Name = "APP"), Sql(3, 10).Also(c => c.Name = "WEB"), Sql(4, null).Also(c => c.Name = "FILE")],
             [Credential(10, "Domain admin"), Credential(11, "Local admin")], [], Now));
 
-        var plan = ConfigurationTransfer.Plan(document, [], [Credential(77, "domain ADMIN")], []);
+        var plan = ConfigurationTransfer.Plan(document, [], []);
 
-        Assert.Equal(2, plan.Connections.Count);
-        Assert.Equal(77, plan.Connections.Single(p => p.Connection.Name == "SQL").Connection.CredentialId);
-        Assert.Null(plan.Connections.Single(p => p.Connection.Name == "APP").Connection.CredentialId);
-        Assert.Equal(["Local admin"], plan.MissingCredentials);
+        Assert.Equal(["Domain admin", "Local admin"], plan.CredentialsToAssign);
     }
 
     [Fact]
@@ -128,7 +136,7 @@ public sealed class ConfigurationTransferTests
         var document = RoundTrip(ConfigurationTransfer.Build([Sql()], [], [], Now));
         var local = Sql(42).Also(c => c.Name = "sql");
 
-        var plan = ConfigurationTransfer.Plan(document, [local], [], []);
+        var plan = ConfigurationTransfer.Plan(document, [local], []);
 
         Assert.Empty(plan.Connections);
         Assert.Equal(1, plan.ConnectionsAlreadyPresent);
@@ -143,14 +151,60 @@ public sealed class ConfigurationTransferTests
             Connections = [new ExportedConnection { Key = 1, Name = "Bad", Host = "has space" }],
         };
 
-        var plan = ConfigurationTransfer.Plan(document, [], [], []);
+        var plan = ConfigurationTransfer.Plan(document, [], []);
 
         Assert.Empty(plan.Connections);
         Assert.Equal(1, plan.ConnectionsInvalid);
     }
 
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(0, null)]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    [InlineData(3, null)]
+    [InlineData(-1, null)]
+    public void Only_a_level_that_checks_the_server_is_imported(int? inFile, int? imported)
+    {
+        var document = new ConfigurationDocument
+        {
+            Connections = [new ExportedConnection { Key = 1, Name = "A", Host = "a", AuthenticationLevel = inFile }],
+        };
+
+        var plan = ConfigurationTransfer.Plan(document, [], []);
+
+        Assert.Equal(imported, Assert.Single(plan.Connections).Connection.AuthenticationLevel);
+    }
+
     [Fact]
-    public void Weakened_security_is_counted_for_the_confirmation()
+    public void Drive_sharing_is_not_imported()
+    {
+        var document = new ConfigurationDocument
+        {
+            Connections = [new ExportedConnection { Key = 1, Name = "A", Host = "a", RedirectDrives = true }],
+        };
+
+        var plan = ConfigurationTransfer.Plan(document, [], []);
+
+        Assert.False(Assert.Single(plan.Connections).Connection.RedirectDrives);
+    }
+
+    [Fact]
+    public void Raising_the_vpn_without_asking_is_not_imported_but_the_profile_name_is()
+    {
+        var document = new ConfigurationDocument
+        {
+            Connections = [new ExportedConnection { Key = 1, Name = "A", Host = "a", VpnProfile = "VPN Contoso", AutoRaiseVpn = true }],
+        };
+
+        var connection = Assert.Single(ConfigurationTransfer.Plan(document, [], []).Connections).Connection;
+
+        Assert.False(connection.AutoRaiseVpn);
+        Assert.Equal("VPN Contoso", connection.VpnProfile);
+    }
+
+    [Fact]
+    public void New_connections_that_lose_a_setting_are_counted_for_the_confirmation()
     {
         var document = new ConfigurationDocument
         {
@@ -158,11 +212,13 @@ public sealed class ConfigurationTransferTests
             [
                 new ExportedConnection { Key = 1, Name = "A", Host = "a", AuthenticationLevel = 0 },
                 new ExportedConnection { Key = 2, Name = "B", Host = "b", RedirectDrives = true },
-                new ExportedConnection { Key = 3, Name = "C", Host = "c", AuthenticationLevel = 2 },
+                new ExportedConnection { Key = 3, Name = "C", Host = "c", VpnProfile = "VPN Contoso", AutoRaiseVpn = true },
+                new ExportedConnection { Key = 4, Name = "D", Host = "d", AuthenticationLevel = 0, RedirectDrives = true },
+                new ExportedConnection { Key = 5, Name = "E", Host = "e", AuthenticationLevel = 2 },
             ],
         };
 
-        Assert.Equal(2, ConfigurationTransfer.Plan(document, [], [], []).WeakenedSecurity);
+        Assert.Equal(4, ConfigurationTransfer.Plan(document, [], []).SettingsReset);
     }
 
     [Fact]
@@ -170,7 +226,7 @@ public sealed class ConfigurationTransferTests
     {
         var document = RoundTrip(ConfigurationTransfer.Build([Sql()], [], [Prod(1)], Now));
 
-        var plan = ConfigurationTransfer.Plan(document, [], [], [new Workspace { Name = "prod" }]);
+        var plan = ConfigurationTransfer.Plan(document, [], [new Workspace { Name = "prod" }]);
 
         Assert.Empty(plan.Workspaces);
         Assert.Equal(1, plan.WorkspacesAlreadyPresent);
@@ -219,7 +275,7 @@ public sealed class ConfigurationTransferTests
                 Items = [new WorkspaceItem { ConnectionId = 1, Ordinal = 0 }, new WorkspaceItem { ConnectionId = 2, Ordinal = 1 }],
             }], Now));
 
-        var plan = ConfigurationTransfer.Plan(document, connections.GetAll(), [], workspaces.GetAll());
+        var plan = ConfigurationTransfer.Plan(document, connections.GetAll(), workspaces.GetAll());
         var result = new ImportResult();
         ConfigurationTransfer.Apply(plan, connections, workspaces, result);
 
@@ -230,7 +286,7 @@ public sealed class ConfigurationTransferTests
         Assert.Equal([sql.Id, present], prod.Items.OrderBy(i => i.Ordinal).Select(i => i.ConnectionId));
 
         // The same file a second time adds nothing.
-        var again = ConfigurationTransfer.Plan(document, connections.GetAll(), [], workspaces.GetAll());
+        var again = ConfigurationTransfer.Plan(document, connections.GetAll(), workspaces.GetAll());
         Assert.False(again.HasSomethingToAdd);
     }
 
@@ -251,7 +307,7 @@ public sealed class ConfigurationTransferTests
             Workspaces = [new ExportedWorkspace("W", true, [new ExportedWorkspaceItem(2, 0, false, null)])],
         };
 
-        var plan = ConfigurationTransfer.Plan(document, [], [], []);
+        var plan = ConfigurationTransfer.Plan(document, [], []);
         ConfigurationTransfer.Apply(plan, connections, workspaces, new ImportResult());
 
         var only = Assert.Single(connections.GetAll());

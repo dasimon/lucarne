@@ -125,14 +125,18 @@ label, a user name and a domain. Window positions and the other entries of
 
 `Ctrl+K` → *Import a configuration…* reads such a file and says what it would do before
 doing anything: how many connections and workspaces are new, how many are already here
-and left as they are, and which credentials it cannot find. Then:
+and left as they are, which credentials the new ones used, and how many carry a setting
+the import leaves out. Then:
 
 - a connection already present — same name, host and port — is not added again, so
   importing the same file twice adds nothing;
 - a workspace whose name is taken is left alone, never replaced;
-- a connection is linked to the local credential **with the same label**. Passwords do
-  not travel (Windows seals each one to the account and machine that saved it), so on a
-  new machine create your credentials first, with the same labels, then import.
+- **no credential is attached**, even when one here has the same label: a file can come
+  from anyone, and it must not decide which host receives a saved password. Check each
+  new connection's address, then assign its credential in the editor. Passwords do not
+  travel either (Windows seals each one to the account and machine that saved it);
+- server authentication turned off, every drive shared and *Raise it without asking* are
+  not imported. Turn them back on in the editor, for the connections that need them.
 
 ### Signing in with a web account (Entra)
 

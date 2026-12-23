@@ -110,8 +110,11 @@ public static class ConfigurationTransfer
     /// A connection the editor would refuse is not added either.
     /// </para>
     /// <para>
-    /// Credentials are matched by label. One missing here leaves its connections without a
-    /// credential, and is named in the plan so the user can create it: a password cannot travel.
+    /// A configuration file is untrusted input, like a <c>.rdp</c> file: it can come from anyone. No
+    /// local credential is attached to a connection it brings, whatever label the file names — it
+    /// would hand a saved password to a host the file chose. The labels are listed in the plan so the
+    /// user can assign them. Server authentication off, every drive shared and a VPN raised without
+    /// asking are not carried over either, and are counted; the editor can turn each one back on.
     /// </para>
     /// <para>
     /// A workspace whose name is taken is not added: replacing the local one from a file would lose
@@ -121,12 +124,10 @@ public static class ConfigurationTransfer
     public static ImportPlan Plan(
         ConfigurationDocument document,
         IEnumerable<Connection> existingConnections,
-        IEnumerable<Credential> existingCredentials,
         IEnumerable<Workspace> existingWorkspaces)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(existingConnections);
-        ArgumentNullException.ThrowIfNull(existingCredentials);
         ArgumentNullException.ThrowIfNull(existingWorkspaces);
 
         var present = new Dictionary<(string, string, int), long>();
@@ -135,20 +136,14 @@ public static class ConfigurationTransfer
             present.TryAdd(Identity(c.Name, c.Host, c.Port), c.Id);
         }
 
-        var credentialIds = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
-        foreach (var c in existingCredentials)
-        {
-            credentialIds.TryAdd(c.Label, c.Id);
-        }
-
         var workspaceNames = new HashSet<string>(existingWorkspaces.Select(w => w.Name), StringComparer.OrdinalIgnoreCase);
 
         var toAdd = new List<PlannedConnection>();
         var existingByKey = new Dictionary<long, long>();
         var plannedByIdentity = new Dictionary<(string, string, int), long>();
         var aliases = new Dictionary<long, long>();
-        var missing = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-        int alreadyPresent = 0, invalid = 0, weakened = 0;
+        var toAssign = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        int alreadyPresent = 0, invalid = 0, reset = 0;
 
         foreach (var e in document.Connections)
         {
@@ -175,17 +170,12 @@ public static class ConfigurationTransfer
                 continue;
             }
 
-            long? credentialId = null;
-            if (!string.IsNullOrWhiteSpace(e.Credential))
-            {
-                if (credentialIds.TryGetValue(e.Credential.Trim(), out var found)) credentialId = found;
-                else missing.Add(e.Credential.Trim());
-            }
+            if (!string.IsNullOrWhiteSpace(e.Credential)) toAssign.Add(e.Credential.Trim());
 
-            if (e.AuthenticationLevel == 0 || e.RedirectDrives) weakened++;
+            if (e.AuthenticationLevel == 0 || e.RedirectDrives || e.AutoRaiseVpn) reset++;
 
             plannedByIdentity[identity] = e.Key;
-            toAdd.Add(new PlannedConnection(e.Key, ToConnection(e, credentialId)));
+            toAdd.Add(new PlannedConnection(e.Key, ToConnection(e)));
         }
 
         var workspaces = new List<ExportedWorkspace>();
@@ -202,7 +192,7 @@ public static class ConfigurationTransfer
         }
 
         return new ImportPlan(toAdd, existingByKey, aliases, workspaces, alreadyPresent, invalid, workspacesPresent,
-            [.. missing], weakened);
+            [.. toAssign], reset);
     }
 
     /// <summary>
@@ -260,28 +250,29 @@ public static class ConfigurationTransfer
     private static (string, string, int) Identity(string name, string host, int port) =>
         (name.Trim().ToUpperInvariant(), host.Trim().ToUpperInvariant(), port);
 
-    private static Connection ToConnection(ExportedConnection e, long? credentialId) => new()
+    /// <summary>The connection to add for <paramref name="e"/>, without what <see cref="Plan"/> says a
+    /// file may not decide: <see cref="Connection.CredentialId"/>, <see cref="Connection.RedirectDrives"/>
+    /// and <see cref="Connection.AutoRaiseVpn"/> keep their defaults (none, off, off).</summary>
+    private static Connection ToConnection(ExportedConnection e) => new()
     {
         Name = e.Name.Trim(),
         Host = e.Host.Trim(),
         Port = e.Port,
         GroupName = e.GroupName?.Trim() ?? "",
-        CredentialId = credentialId,
         IsFavorite = e.IsFavorite,
         DisplayMode = e.DisplayMode,
         FixedWidth = e.FixedWidth,
         FixedHeight = e.FixedHeight,
         RedirectClipboard = e.RedirectClipboard,
-        RedirectDrives = e.RedirectDrives,
         RedirectPrinters = e.RedirectPrinters,
         RedirectAudio = e.RedirectAudio,
         RedirectWebAuthn = e.RedirectWebAuthn,
         AdminSession = e.AdminSession,
         UseWebAccount = e.UseWebAccount,
         WebAccountUpn = e.WebAccountUpn,
-        AuthenticationLevel = e.AuthenticationLevel,
+        // Only the levels that check the server; anything else falls back to the default, which warns.
+        AuthenticationLevel = e.AuthenticationLevel is 1 or 2 ? e.AuthenticationLevel : null,
         VpnProfile = e.VpnProfile,
-        AutoRaiseVpn = e.AutoRaiseVpn,
         PassShortcuts = e.PassShortcuts,
         Notes = e.Notes ?? "",
     };
@@ -293,8 +284,10 @@ public sealed record PlannedConnection(long Key, Connection Connection);
 /// <summary>What an import would do, for the user to accept or refuse before anything is written.</summary>
 /// <param name="ExistingByKey">File keys of connections already present here, mapped to their local ids.</param>
 /// <param name="KeyAliases">File keys of rows repeating an earlier row of the file, mapped to that row's key.</param>
-/// <param name="MissingCredentials">Labels the file names that no local credential carries.</param>
-/// <param name="WeakenedSecurity">New connections with server authentication off or every drive shared.</param>
+/// <param name="CredentialsToAssign">Labels of the credentials the new connections used where they were
+/// exported. None is attached, even when a local credential carries the same label.</param>
+/// <param name="SettingsReset">New connections whose file turns server authentication off, shares every
+/// drive or raises the VPN without asking; none of the three is imported.</param>
 public sealed record ImportPlan(
     IReadOnlyList<PlannedConnection> Connections,
     IReadOnlyDictionary<long, long> ExistingByKey,
@@ -303,8 +296,8 @@ public sealed record ImportPlan(
     int ConnectionsAlreadyPresent,
     int ConnectionsInvalid,
     int WorkspacesAlreadyPresent,
-    IReadOnlyList<string> MissingCredentials,
-    int WeakenedSecurity)
+    IReadOnlyList<string> CredentialsToAssign,
+    int SettingsReset)
 {
     public bool HasSomethingToAdd => Connections.Count > 0 || Workspaces.Count > 0;
 }

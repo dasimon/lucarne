@@ -1138,10 +1138,10 @@ Nouveaux espaces de travail : {3}
 Espaces déjà présents, laissés tels quels : {4}</value>
   </data>
   <data name="Transfer_MissingCredentials" xml:space="preserve">
-    <value>Aucun identifiant ne porte ici le libellé {0} : les connexions qui l'utilisent arrivent sans identifiant. Créez-le dans Gérer les identifiants, puis associez-le.</value>
+    <value>Un import n'associe jamais d'identifiant. Dans le fichier, les nouvelles connexions utilisaient : {0}. Vérifiez l'adresse de chaque connexion, puis associez son identifiant dans l'éditeur.</value>
   </data>
   <data name="Transfer_WeakenedSecurity" xml:space="preserve">
-    <value>{0} des nouvelles connexions désactivent l'authentification du serveur ou partagent tous les disques, comme là où elles ont été exportées.</value>
+    <value>Nouvelles connexions dont le fichier désactive l'authentification du serveur, partage tous les disques ou monte le VPN sans demander : {0}. Ces réglages ne sont pas importés ; réactivez-les dans l'éditeur là où vous en avez besoin.</value>
   </data>
   <data name="Transfer_NothingNewTitle" xml:space="preserve">
     <value>Rien de nouveau à importer</value>

@@ -2748,7 +2748,7 @@ public partial class ShellWindow : Wpf.Ui.Controls.FluentWindow
         try
         {
             var document = ConfigurationTransfer.Read(System.IO.File.ReadAllText(dialog.FileName));
-            plan = ConfigurationTransfer.Plan(document, _connections.GetAll(), _credentials.GetAll(), _workspaces.GetAll());
+            plan = ConfigurationTransfer.Plan(document, _connections.GetAll(), _workspaces.GetAll());
         }
         catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException)
         {
@@ -2759,16 +2759,16 @@ public partial class ShellWindow : Wpf.Ui.Controls.FluentWindow
 
         var summary = Text.Of(Strings.Transfer_ImportSummary, plan.Connections.Count, plan.ConnectionsAlreadyPresent,
             plan.ConnectionsInvalid, plan.Workspaces.Count, plan.WorkspacesAlreadyPresent);
-        if (plan.MissingCredentials.Count > 0)
+        if (plan.CredentialsToAssign.Count > 0)
         {
             summary += Environment.NewLine + Environment.NewLine
-                + Text.Of(Strings.Transfer_MissingCredentials, string.Join(", ", plan.MissingCredentials));
+                + Text.Of(Strings.Transfer_MissingCredentials, string.Join(", ", plan.CredentialsToAssign));
         }
 
-        if (plan.WeakenedSecurity > 0)
+        if (plan.SettingsReset > 0)
         {
             summary += Environment.NewLine + Environment.NewLine
-                + Text.Of(Strings.Transfer_WeakenedSecurity, plan.WeakenedSecurity);
+                + Text.Of(Strings.Transfer_WeakenedSecurity, plan.SettingsReset);
         }
 
         if (!plan.HasSomethingToAdd)

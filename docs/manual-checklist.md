@@ -1079,9 +1079,12 @@ All in `Lucarne.App`, so none of it is covered by an automated test. The VPN dec
 - [x] *Export the configuration…*: the file opens in a text editor, lists the connections,
       workspaces and credentials, and holds no password, blob or entropy.
 - [x] Import that same file: the confirmation says nothing is new; nothing changes.
-- [x] On a second Windows account (or after renaming a credential), import it: the
-      confirmation names the missing credentials; the connections arrive without one; the
-      workspaces open the right connections.
+- [ ] On a second Windows account (or after deleting the connections), import it: the
+      confirmation names the credentials the connections used; they arrive without one, even
+      when a credential here has the same label; the workspaces open the right connections.
+- [ ] Same import with a connection that has server authentication off, drives shared or
+      *Raise it without asking*: the confirmation counts it, and the editor shows the three
+      settings back at their defaults.
 - [x] Hand-edit the file (`"format"` changed, broken JSON): the import says it cannot read
       it and writes nothing.
 

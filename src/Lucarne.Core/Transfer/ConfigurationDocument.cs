@@ -36,7 +36,7 @@ public sealed record ConfigurationDocument
     public IReadOnlyList<ExportedWorkspace> Workspaces { get; init; } = [];
 }
 
-/// <summary>A credential without its secret: what an import matches a local credential on.</summary>
+/// <summary>A credential without its secret: for the reader, since an import attaches none.</summary>
 public sealed record ExportedCredential(string Label, string UserName, string? Domain);
 
 /// <summary>

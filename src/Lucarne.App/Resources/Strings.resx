@@ -1138,10 +1138,10 @@ New workspaces: {3}
 Workspaces already here, left as they are: {4}</value>
   </data>
   <data name="Transfer_MissingCredentials" xml:space="preserve">
-    <value>No credential here is labelled {0}: the connections using it arrive without one. Create it in Manage credentials, then assign it.</value>
+    <value>An import never attaches a credential. In the file, the new connections used: {0}. Check the address of each connection, then assign its credential in the editor.</value>
   </data>
   <data name="Transfer_WeakenedSecurity" xml:space="preserve">
-    <value>{0} of the new connections turn server authentication off or share every drive, as they did where they were exported.</value>
+    <value>New connections whose file turns server authentication off, shares every drive or raises the VPN without asking: {0}. These settings are not imported; turn them back on in the editor where you need them.</value>
   </data>
   <data name="Transfer_NothingNewTitle" xml:space="preserve">
     <value>Nothing new to import</value>
