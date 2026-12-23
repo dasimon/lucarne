@@ -2,11 +2,17 @@
 
 All notable changes to Lucarne (formerly RemoteDeck) are recorded here. Dates are ISO 8601.
 
-## Unreleased
+## 1.2.5 — 2026-12-23
 
-- **Importing a configuration attaches no credential**, and leaves out server authentication
-  turned off, drive sharing and *Raise it without asking*, as importing a `.rdp` file already
-  does for the settings it has. Assign credentials in the editor after an import.
+Importing a configuration no longer decides where a saved password goes.
+
+- **No credential is attached by an import**, even when one here has the label the file names.
+  Check each new connection's address, then assign its credential in the editor.
+- **Three settings are left out**: server authentication turned off, every drive shared and
+  *Raise it without asking*. Importing a `.rdp` file already left out the first two. The
+  confirmation counts the connections concerned and lists the credentials the file named.
+- **Connections imported by an earlier version are not changed**: if a file came from someone
+  else, check their address and credential.
 
 ## 1.2.4 — 2026-11-11
 
