@@ -79,10 +79,11 @@ and domain, and its DPAPI blob and entropy are never read for it. The file does 
 names, ports, user names, UPNs, VPN profile names and connection notes — a map of what
 you connect to. Keep it where you would keep that list.
 
-An imported configuration is shown before it is written, and the confirmation counts the
-new connections that turn server authentication off or share every drive: unlike a
-`.rdp` file, a configuration file carries those choices over, since they are the ones its
-owner made in the editor.
+Import treats a configuration file as untrusted input, like a `.rdp` file: it attaches no
+local credential to the connections it adds, even when the file names one by its exact
+label, and does not carry over server authentication turned off, drive sharing or
+*Raise it without asking*. The confirmation, shown before anything is written, lists the
+credentials the file named and counts the connections that lose such a setting.
 
 ## Threat model — what this covers
 
