@@ -52,20 +52,18 @@
             </Style.Triggers>
         </Style>
 
-        <!-- The caption's own buttons. Transparent so the strip reads as one surface, and small
+        <!-- The caption's own buttons. Quiet so the strip reads as one surface, and small
              enough that three of them plus the session actions fit in 32 px.
 
              BasedOn is not decoration: an explicit Style replaces the implicit one the WPF-UI
-             dictionary supplies, so without it the button falls back to the plain WPF template —
+             dictionary supplies, which RdQuietButton derives from, so without it the button falls back to the plain WPF template —
              Appearance stops meaning anything and the Icon is never rendered, which is a row of
              blank rectangles on the strip. -->
-        <Style x:Key="CaptionButtonStyle" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+        <Style x:Key="CaptionButtonStyle" TargetType="ui:Button" BasedOn="{StaticResource RdQuietButton}">
             <Setter Property="Width" Value="32" />
             <Setter Property="Height" Value="{StaticResource RdControlHeight}" />
-            <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="2,0,0,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Appearance" Value="Transparent" />
         </Style>
 
         <!-- Reconnect and Cancel keep their wording — they are exceptional, and an icon alone would
@@ -74,7 +72,7 @@
             <Setter Property="Height" Value="{StaticResource RdControlHeight}" />
             <Setter Property="Padding" Value="8,0" />
             <Setter Property="Margin" Value="2,0,0,0" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{StaticResource RdFontMd}" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Visibility" Value="Collapsed" />
         </Style>
@@ -204,7 +202,18 @@
              property; black for the same reason as the shell's session area — no theme text colour
              reads well against a remote desktop. -->
         <Border x:Name="HostAreaBorder" Grid.Row="1" Margin="8,0,8,8"
-                CornerRadius="{StaticResource RdRadius}" Background="{DynamicResource RdSessionGround}">
+                CornerRadius="{StaticResource RdRadius}">
+            <Border.Style>
+                <!-- Black behind a desktop, nothing behind the scene: see SessionScene. -->
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource RdSessionGround}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Visibility, ElementName=Scene}" Value="Visible">
+                            <Setter Property="Background" Value="Transparent" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Grid>
                 <!-- The slot the host goes into, and the scene over it while the host is hidden:
                      the same pair the shell's session area holds, for the same reason. -->

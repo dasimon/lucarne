@@ -5,13 +5,15 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:res="clr-namespace:Lucarne.App.Resources"
                  Title="{x:Static res:Strings.About_Title}"
-                 Width="420" SizeToContent="Height"
+                 Width="540" SizeToContent="Height"
                  ResizeMode="NoResize"
                  WindowStartupLocation="CenterOwner"
                  ShowInTaskbar="False"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round">
+    <!-- 540 wide for the French labels: at 420 the three buttons asked for more than the row had, and
+         a right-aligned row loses what overflows on its left, the first button's first words. -->
     <Grid Margin="0,0,0,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

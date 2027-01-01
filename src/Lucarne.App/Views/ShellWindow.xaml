@@ -95,8 +95,8 @@
                                Foreground="{DynamicResource RdText}" />
                     <ui:Button x:Name="UpdateDismissButton" Grid.Column="2"
                                Width="{StaticResource RdControlHeight}" Height="{StaticResource RdControlHeight}"
-                               Padding="0" Margin="4,0,0,0" VerticalAlignment="Top"
-                               Appearance="Transparent"
+                               Margin="4,0,0,0" VerticalAlignment="Top"
+                               Style="{StaticResource RdQuietButton}"
                                Icon="{ui:SymbolIcon Dismiss24}"
                                ToolTip="{x:Static res:Strings.Update_Dismiss}"
                                AutomationProperties.Name="{x:Static res:Strings.Update_Dismiss}"
@@ -174,7 +174,8 @@
                      itself shows its state; the hamburger only ever means "fold or unfold". -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal">
                     <ui:Button x:Name="PaneToggle"
-                               Width="36" Height="32" Padding="0" Margin="0,0,8,0"
+                               Style="{StaticResource RdQuietButton}"
+                               Width="36" Height="32" Margin="0,0,8,0"
                                Icon="{ui:SymbolIcon Navigation24}"
                                ToolTip="{x:Static res:Strings.Shell_PaneToggleToolTip}"
                                AutomationProperties.Name="{x:Static res:Strings.Shell_PaneToggleToolTip}"
@@ -240,21 +241,21 @@
                            Click="OnCancelRetryClick" />
 
                 <!-- Three groups, read left to right: what to do with this session, the tools, and
-                     leaving it. The hairlines say where one stops; the tools go quiet (transparent)
-                     so the two text buttons carry the bar. -->
+                     leaving it. The hairlines say where one stops; the tools go quiet, at the
+                     hamburger's size, so the two text buttons carry the bar. -->
                 <Rectangle Grid.Column="4" Width="1" Height="20" Margin="10,0,2,0" Fill="{DynamicResource RdBorder}" />
 
                 <!-- The palette holds every command, and Ctrl+K alone was easy to forget: this is
                      the way to it that can be seen. -->
                 <ui:Button Grid.Column="5" Margin="8,0,0,0"
-                           Appearance="Transparent"
+                           Style="{StaticResource RdQuietButton}" Width="36" Height="32"
                            Icon="{ui:SymbolIcon AppsList24}"
                            ToolTip="{x:Static res:Strings.Shell_PaletteToolTip}"
                            AutomationProperties.Name="{x:Static res:Strings.Shell_PaletteToolTip}"
                            Click="OnCommandPaletteClick" />
 
                 <ui:Button x:Name="DiagnosticsButton" Grid.Column="6" Margin="4,0,0,0"
-                           Appearance="Transparent"
+                           Style="{StaticResource RdQuietButton}" Width="36" Height="32"
                            Icon="{ui:SymbolIcon Copy24}"
                            IsEnabled="False"
                            ToolTip="{x:Static res:Strings.Shell_DiagnosticsToolTip}"
@@ -262,7 +263,7 @@
                            Click="OnCopyDiagnosticsClick" />
 
                 <ui:Button Grid.Column="7" Margin="4,0,0,0"
-                           Appearance="Transparent"
+                           Style="{StaticResource RdQuietButton}" Width="36" Height="32"
                            Icon="{ui:SymbolIcon Key24}"
                            ToolTip="{x:Static res:Strings.Shell_CredentialsToolTip}"
                            AutomationProperties.Name="{x:Static res:Strings.Shell_CredentialsToolTip}"
@@ -323,7 +324,18 @@
                 <!-- One child per open session, added by SessionsViewModel; the active one is
                      Visible and the others Hidden. Collapsed when there is no tab at all, so the
                      black rectangle does not sit over the message above. -->
-                <Border x:Name="SessionsBorder" CornerRadius="{StaticResource RdRadius}" Background="{DynamicResource RdSessionGround}" Visibility="Collapsed">
+                <Border x:Name="SessionsBorder" CornerRadius="{StaticResource RdRadius}" Visibility="Collapsed">
+                    <Border.Style>
+                        <!-- Black behind a desktop, nothing behind the scene: see SessionScene. -->
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource RdSessionGround}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Visibility, ElementName=Scene}" Value="Visible">
+                                    <Setter Property="Background" Value="Transparent" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Grid>
                         <Grid x:Name="SessionsArea" />
                         <!-- Over the hosts' place, for the active tab while its host is hidden: what

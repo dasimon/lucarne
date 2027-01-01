@@ -17,7 +17,9 @@
 
          Its own surface rather than the black ground beneath: no theme text colour reads on
          black in both themes, and the ground is the desktop's, not ours. A closed shutter, in the
-         window's own materials: the lifted surface and the hairline the pane and the editor use. -->
+         window's own materials: the lifted surface and the hairline the pane and the editor use.
+         That surface is translucent, so the border this scene sits in drops its black while the
+         scene is shown: over it, the light theme's came out #B3B3B3, a grey slab. -->
     <UserControl.Resources>
         <controls:GroupBrushConverter x:Key="GroupBrush" />
 

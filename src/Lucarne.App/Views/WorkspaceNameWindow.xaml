@@ -25,6 +25,7 @@
 
         <TextBlock Grid.Row="1" Margin="16,8,16,4"
                    Text="{x:Static res:Strings.WorkspaceName_NameLabel}"
+                   FontSize="{StaticResource RdFontMd}"
                    Foreground="{DynamicResource RdTextMuted}" />
 
         <!-- No Height: RdControlHeight is the button token, and forcing it here clipped the text —
@@ -34,7 +35,8 @@
                     PlaceholderText="{x:Static res:Strings.WorkspaceName_NamePlaceholder}"
                     TextChanged="OnNameChanged" />
 
-        <CheckBox x:Name="AutoConnectBox" Grid.Row="3" Margin="16,0,16,16"
+        <!-- No left padding: WPF-UI's own sets the box 11 px inside the field above it. -->
+        <CheckBox x:Name="AutoConnectBox" Grid.Row="3" Margin="16,0,16,16" Padding="0,5,11,6"
                   Content="{x:Static res:Strings.WorkspaceName_AutoConnect}"
                   Foreground="{DynamicResource RdText}" />
 

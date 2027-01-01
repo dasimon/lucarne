@@ -63,16 +63,14 @@
              still names the one Border that spans the whole tab.
 
              BasedOn is required, not decoration: an explicit Style replaces the implicit one the
-             WPF-UI dictionary supplies, and without it the button falls back to the plain WPF
-             template — Appearance stops meaning anything and the Icon is never rendered, leaving a
-             blank rectangle where the cross should be. -->
-        <Style x:Key="TabCloseStyle" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+             WPF-UI dictionary supplies, which RdQuietButton itself derives from. Without it the
+             button falls back to the plain WPF template — Appearance stops meaning anything and the
+             Icon is never rendered, leaving a blank rectangle where the cross should be. -->
+        <Style x:Key="TabCloseStyle" TargetType="ui:Button" BasedOn="{StaticResource RdQuietButton}">
             <Setter Property="Width" Value="22" />
             <Setter Property="Height" Value="22" />
-            <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="8,0,0,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Appearance" Value="Transparent" />
             <Setter Property="Visibility" Value="Hidden" />
             <!-- Refused while the window is shutting down: a close started then would race the
                  close-all pass over the very same tab. The ItemsControl's DataContext is the

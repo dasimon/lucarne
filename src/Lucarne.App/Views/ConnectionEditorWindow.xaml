@@ -86,7 +86,8 @@
         <Style x:Key="FavoriteToggle" TargetType="ToggleButton">
             <Setter Property="Width" Value="{StaticResource RdRowHeight}" />
             <Setter Property="Height" Value="{StaticResource RdRowHeight}" />
-            <Setter Property="VerticalAlignment" Value="Top" />
+            <!-- On the name's field, not on its caption. -->
+            <Setter Property="VerticalAlignment" Value="Bottom" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
@@ -196,7 +197,7 @@
                         <ui:TextBox x:Name="NameInput" AutomationProperties.Name="{x:Static res:Strings.Editor_Name}" MaxLength="{x:Static model:ConnectionRules.MaxNameLength}" controls:Mark.Invalid="{Binding NameInvalid}"
                                     Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
-                    <ToggleButton Grid.Row="0" Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource FavoriteToggle}"
+                    <ToggleButton Grid.Row="0" Grid.Column="2" Margin="8,0,0,2" Style="{StaticResource FavoriteToggle}"
                                   ToolTip="{x:Static res:Strings.Editor_Favorite}" AutomationProperties.Name="{x:Static res:Strings.Editor_Favorite}"
                                   IsChecked="{Binding IsFavorite}" />
 
