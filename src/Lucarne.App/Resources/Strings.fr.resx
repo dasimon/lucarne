@@ -446,6 +446,18 @@
   <data name="Session_StopWaitingToolTip" xml:space="preserve">
     <value>Arrêter de surveiller le retour de ce serveur</value>
   </data>
+  <data name="Notice_BackTitle" xml:space="preserve">
+    <value>{0} est revenu</value>
+  </data>
+  <data name="Notice_BackMessage" xml:space="preserve">
+    <value>Cliquez pour ouvrir la session.</value>
+  </data>
+  <data name="Notice_OverdueTitle" xml:space="preserve">
+    <value>{0} n'est pas revenu</value>
+  </data>
+  <data name="Notice_OverdueMessage" xml:space="preserve">
+    <value>Aucune réponse depuis 30 min.</value>
+  </data>
   <data name="Palette_Title" xml:space="preserve">
     <value>Palette de commandes</value>
   </data>

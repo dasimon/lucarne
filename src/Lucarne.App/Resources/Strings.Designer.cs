@@ -1225,6 +1225,42 @@ namespace Lucarne.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to {0} is back.
+        /// </summary>
+        public static string Notice_BackTitle {
+            get {
+                return ResourceManager.GetString("Notice_BackTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Click to open the session..
+        /// </summary>
+        public static string Notice_BackMessage {
+            get {
+                return ResourceManager.GetString("Notice_BackMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is not back.
+        /// </summary>
+        public static string Notice_OverdueTitle {
+            get {
+                return ResourceManager.GetString("Notice_OverdueTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No answer for 30 minutes..
+        /// </summary>
+        public static string Notice_OverdueMessage {
+            get {
+                return ResourceManager.GetString("Notice_OverdueMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Command palette.
         /// </summary>
         public static string Palette_Title {

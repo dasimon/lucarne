@@ -446,6 +446,18 @@
   <data name="Session_StopWaitingToolTip" xml:space="preserve">
     <value>Stop watching for this server to come back</value>
   </data>
+  <data name="Notice_BackTitle" xml:space="preserve">
+    <value>{0} is back</value>
+  </data>
+  <data name="Notice_BackMessage" xml:space="preserve">
+    <value>Click to open the session.</value>
+  </data>
+  <data name="Notice_OverdueTitle" xml:space="preserve">
+    <value>{0} is not back</value>
+  </data>
+  <data name="Notice_OverdueMessage" xml:space="preserve">
+    <value>No answer for 30 minutes.</value>
+  </data>
   <data name="Palette_Title" xml:space="preserve">
     <value>Command palette</value>
   </data>
