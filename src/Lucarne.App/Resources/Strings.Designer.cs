@@ -1153,6 +1153,78 @@ namespace Lucarne.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Restarting for {0}.
+        /// </summary>
+        public static string Session_RestartWaiting {
+            get {
+                return ResourceManager.GetString("Session_RestartWaiting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Still not back after {0}.
+        /// </summary>
+        public static string Session_RestartOverdue {
+            get {
+                return ResourceManager.GetString("Session_RestartOverdue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Back at {0}.
+        /// </summary>
+        public static string Session_RestartBack {
+            get {
+                return ResourceManager.GetString("Session_RestartBack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for the VPN “{0}”.
+        /// </summary>
+        public static string Session_RestartVpn {
+            get {
+                return ResourceManager.GetString("Session_RestartVpn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} min.
+        /// </summary>
+        public static string Session_RestartMinutes {
+            get {
+                return ResourceManager.GetString("Session_RestartMinutes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} h {1} min.
+        /// </summary>
+        public static string Session_RestartHours {
+            get {
+                return ResourceManager.GetString("Session_RestartHours", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop waiting.
+        /// </summary>
+        public static string Session_StopWaiting {
+            get {
+                return ResourceManager.GetString("Session_StopWaiting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop watching for this server to come back.
+        /// </summary>
+        public static string Session_StopWaitingToolTip {
+            get {
+                return ResourceManager.GetString("Session_StopWaitingToolTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Command palette.
         /// </summary>
         public static string Palette_Title {

@@ -87,6 +87,9 @@ internal sealed class RdpSession : IDisposable
     /// destroyed: see <see cref="DisposeControlLater"/>.</summary>
     private static readonly TimeSpan MultimonDisposeDelay = TimeSpan.FromSeconds(1);
 
+    /// <summary>How long a server that is restarting has to accept a connection.</summary>
+    private static readonly TimeSpan RestartProbeTimeout = TimeSpan.FromSeconds(3);
+
     private readonly RdpControlVersion _version;
     private readonly Func<RdpSessionHost, (int Width, int Height)?, Task> _supplyAndConnect;
 
@@ -98,11 +101,18 @@ internal sealed class RdpSession : IDisposable
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _retryTimer;
     private readonly DispatcherTimer _resizeTimer;
+    private readonly DispatcherTimer _restartTimer;
     private readonly RdpAxHost _ax;
 
     private RdpSessionHost? _sessionHost;
     private DateTime _retryDueUtc;
     private int _lastExtendedReason;
+
+    /// <summary>The watch over a server that is restarting; <c>null</c> when there is none.</summary>
+    private RestartMonitor? _restart;
+
+    /// <summary>What <see cref="Changed"/> last let the windows draw of that watch.</summary>
+    private (RestartPhase Phase, int Minutes) _restartShown;
 
     /// <summary>Set by <see cref="CancelReconnect"/>, cleared by the next attempt the user or the
     /// shell starts: until then a drop is final, even the one an attempt already in flight reports
@@ -163,6 +173,9 @@ internal sealed class RdpSession : IDisposable
 
         _resizeTimer = new DispatcherTimer(DispatcherPriority.Normal, _dispatcher) { Interval = ResizeDebounce };
         _resizeTimer.Tick += OnResizeTick;
+
+        _restartTimer = new DispatcherTimer(DispatcherPriority.Normal, _dispatcher);
+        _restartTimer.Tick += OnRestartTick;
     }
 
     /// <summary>The saved connection this session serves.</summary>
@@ -202,7 +215,21 @@ internal sealed class RdpSession : IDisposable
     /// </summary>
     public string? LastWindowsDescription { get; private set; }
 
-    /// <summary>Raised on every state change and on every countdown tick. UI thread.</summary>
+    /// <summary>
+    /// The wait for a server that is restarting, kept once it is back so the tab can say since when;
+    /// <c>null</c> when this session waits for nothing. The state stays <see cref="SessionState.Idle"/>
+    /// throughout: the session did end, and <em>Reconnect</em> is as legal as after any other end.
+    /// </summary>
+    public RestartWatch? Restart => _restart?.Watch;
+
+    /// <summary>True while the server is still being watched.</summary>
+    public bool IsAwaitingRestart => Restart is { Phase: not (RestartPhase.Back or RestartPhase.Expired) };
+
+    /// <summary>Raised once when the server is back, and once when it is late. UI thread.</summary>
+    public event Action<RestartNotice>? RestartNoticed;
+
+    /// <summary>Raised on every state change, on every countdown tick, and when what there is to say
+    /// about a restarting server changes. UI thread.</summary>
     public event Action? Changed;
 
     /// <summary>Raised when the hosting window should enter (true) or leave (false) full screen.</summary>
@@ -321,7 +348,8 @@ internal sealed class RdpSession : IDisposable
 
     /// <summary>
     /// Gives up on the scheduled reconnection: the countdown stops and the session is declared
-    /// failed. Harmless outside a countdown.
+    /// failed. On a session waiting for its server to restart, gives up on the wait, and the session
+    /// stays the normal end it was. Harmless otherwise.
     /// </summary>
     /// <remarks>
     /// Cancelling while a retry is already in flight cannot recall it — if that attempt succeeds,
@@ -331,6 +359,14 @@ internal sealed class RdpSession : IDisposable
     /// </remarks>
     public void CancelReconnect()
     {
+        if (State == SessionState.Idle && IsAwaitingRestart)
+        {
+            StopRestartWatch();
+            ProbeLog.Write("session", $"'{Connection.Name}': no longer waiting for the server, stopped by the user");
+            Changed?.Invoke();
+            return;
+        }
+
         if (State is not (SessionState.Interrupted or SessionState.Reconnecting))
         {
             return;
@@ -355,6 +391,7 @@ internal sealed class RdpSession : IDisposable
         }
 
         StopCountdown();
+        StopRestartWatch();
         _resizeTimer.Stop();
         SetState(SessionState.Closing);
 
@@ -409,6 +446,11 @@ internal sealed class RdpSession : IDisposable
             lines.Add("Last disconnect code: none recorded");
         }
 
+        if (Restart is { } restart)
+        {
+            lines.Add($"Restart watch       : {restart.Phase}");
+        }
+
         lines.Add($"Windows description : {LastWindowsDescription ?? "(none)"}");
         lines.Add($"Logged on           : {(_loggedOn ? "yes" : "no")}");
         lines.Add($"Requested desktop   : {_requestedWidth}x{_requestedHeight}");
@@ -427,6 +469,7 @@ internal sealed class RdpSession : IDisposable
     private async Task RunAttemptAsync(SessionState phase)
     {
         _retriesCancelled = false;
+        StopRestartWatch();
         SetState(phase);
 
         // A new attempt means a new remote desktop: nothing known about the previous one carries
@@ -596,6 +639,11 @@ internal sealed class RdpSession : IDisposable
             // Codes 0–3: the session ended on purpose. The tab stays, with Reconnect.
             StopCountdown();
             ProbeLog.Write("session", $"'{Connection.Name}': disconnected normally (code {info.Reason} — {description.Title})");
+            if (DisconnectReason.ServerRestarting(info.Reason, info.ExtendedReason))
+            {
+                StartRestartWatch();
+            }
+
             SetState(SessionState.Idle);
             return;
         }
@@ -671,6 +719,84 @@ internal sealed class RdpSession : IDisposable
         LastWindowsDescription = Text.Of(Strings.Session_VpnDropped, Connection.VpnProfile?.Trim() ?? "");
         ProbeLog.Write("session", $"'{Connection.Name}': dropped (code {reason} — {title}) and the VPN profile '{Connection.VpnProfile}' is not up; retries stopped");
         SetState(SessionState.Failed);
+    }
+
+    /// <summary>Starts watching for the server to come back from its restart.</summary>
+    private void StartRestartWatch()
+    {
+        StopRestartWatch();
+        _restart = new RestartMonitor(() => DateTime.UtcNow, _vpnState,
+            cancellation => PortProbe.AnswersAsync(Connection.Host, Connection.Port, RestartProbeTimeout, cancellation));
+        _restartShown = (_restart.Watch.Phase, 0);
+        ProbeLog.Write("session", $"'{Connection.Name}': the server is restarting; waiting for it");
+        _restartTimer.Interval = _restart.Watch.Interval;
+        _restartTimer.Start();
+    }
+
+    private void StopRestartWatch()
+    {
+        _restartTimer.Stop();
+        _restart?.Dispose();
+        _restart = null;
+    }
+
+    /// <summary><c>async void</c> is the only shape an awaiting handler can take, hence the guarded
+    /// body. One shot: the timer starts again once the probe has answered.</summary>
+    private async void OnRestartTick(object? sender, EventArgs e)
+    {
+        _restartTimer.Stop();
+        if (_restart is not { } monitor)
+        {
+            return;
+        }
+
+        try
+        {
+            var notice = await monitor.StepAsync().ConfigureAwait(true);
+            if (!ReferenceEquals(monitor, _restart))
+            {
+                // Reconnected, cancelled or closed during the probe.
+                return;
+            }
+
+            var watch = monitor.Watch;
+            if (watch.Phase == RestartPhase.Expired)
+            {
+                ProbeLog.Write("session", $"'{Connection.Name}': the server did not come back within a day; no longer waiting");
+                StopRestartWatch();
+                Changed?.Invoke();
+                return;
+            }
+
+            if (watch.Phase != RestartPhase.Back)
+            {
+                _restartTimer.Interval = watch.Interval;
+                _restartTimer.Start();
+            }
+
+            if (notice != RestartNotice.None)
+            {
+                ProbeLog.Write("session", $"'{Connection.Name}': restarted server: {notice}");
+            }
+
+            // Only when there is something new to draw: the windows rewrite their notice on every
+            // Changed, and one every five seconds would wipe whatever else they were saying.
+            var shown = (watch.Phase, (int)(DateTime.UtcNow - watch.StartedUtc).TotalMinutes);
+            if (shown != _restartShown)
+            {
+                _restartShown = shown;
+                Changed?.Invoke();
+            }
+
+            if (notice != RestartNotice.None)
+            {
+                RestartNoticed?.Invoke(notice);
+            }
+        }
+        catch (Exception ex)
+        {
+            ProbeLog.Write("session", $"'{Connection.Name}': restart watch failed: {ex.GetType().Name} 0x{ex.HResult:X8} {ex.Message}");
+        }
     }
 
     private void StopCountdown()
@@ -822,6 +948,8 @@ internal sealed class RdpSession : IDisposable
         _retryTimer.Tick -= OnRetryTick;
         _resizeTimer.Stop();
         _resizeTimer.Tick -= OnResizeTick;
+        StopRestartWatch();
+        _restartTimer.Tick -= OnRestartTick;
         Host.SizeChanged -= OnHostSizeChanged;
 
         if (_sessionHost is { } host)

@@ -118,8 +118,9 @@
 
             <!-- The one thing to do. Primary: in the whole area there is nothing else to click, and
                  the session bar's own Reconnect stays secondary so the two are not twins. Cancel
-                 takes its place while a retry is pending; the code-behind shows one or the other,
-                 and neither while the window is closing — the same rule the bars apply. -->
+                 takes its place while a retry is pending, and stands beside it, as Stop waiting,
+                 while the server is restarting; neither shows while the window is closing — the
+                 same rule the bars apply. -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
                 <ui:Button x:Name="ReconnectButton"
                            Appearance="Primary"
@@ -130,9 +131,8 @@
                            ToolTip="{x:Static res:Strings.Shell_ReconnectToolTip}"
                            Click="OnReconnectClick" />
                 <ui:Button x:Name="CancelRetryButton"
+                           Margin="8,0,0,0"
                            Visibility="Collapsed"
-                           Content="{x:Static res:Strings.Common_Cancel}"
-                           ToolTip="{x:Static res:Strings.Shell_CancelRetryToolTip}"
                            Click="OnCancelRetryClick" />
             </StackPanel>
         </StackPanel>

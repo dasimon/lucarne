@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Lucarne.App.Rdp;
 using Lucarne.App.Resources;
 using Lucarne.Core.Diagnostics;
+using Lucarne.Core.Sessions;
 
 namespace Lucarne.App.ViewModels;
 
@@ -74,6 +75,12 @@ internal sealed partial class SessionTabViewModel : ObservableObject, IDisposabl
     [NotifyPropertyChangedFor(nameof(CanFullScreen))]
     private SessionState _state;
 
+    /// <summary>Where the wait for a restarting server stands; <c>null</c> when there is none. It
+    /// goes back to <c>null</c> with the next attempt, the end of the wait or the tab.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCancelRetry))]
+    private RestartPhase? _restartPhase;
+
     /// <summary>Which theme brush the 8 px status dot must use; one of the four keys above.</summary>
     [ObservableProperty] private string _statusBrushKey = NeutralBrushKey;
 
@@ -126,9 +133,17 @@ internal sealed partial class SessionTabViewModel : ObservableObject, IDisposabl
     /// </summary>
     public bool CanReconnect => !IsReconnectPending && State is SessionState.Failed or SessionState.Idle;
 
-    /// <summary>A retry is pending or running, and can still be called off. Exactly the states where
-    /// the session bar offers <em>Cancel</em>, said once so the scene cannot drift from the bar.</summary>
-    public bool CanCancelRetry => State is SessionState.Interrupted or SessionState.Reconnecting;
+    /// <summary>Something is pending that can still be called off: a retry, or the wait for a server
+    /// that is restarting. The scene offers both; the bars above it keep to the retry, having no room
+    /// for a second button and the scene being on screen for as long as the wait lasts.</summary>
+    public bool CanCancelRetry => State is SessionState.Interrupted or SessionState.Reconnecting || _session.IsAwaitingRestart;
+
+    /// <summary>What the button calling it off says: a wait is stopped, a retry is cancelled.</summary>
+    public string CancelRetryLabel => _session.IsAwaitingRestart ? Strings.Session_StopWaiting : Strings.Common_Cancel;
+
+    /// <inheritdoc cref="CancelRetryLabel"/>
+    public string CancelRetryToolTip =>
+        _session.IsAwaitingRestart ? Strings.Session_StopWaitingToolTip : Strings.Shell_CancelRetryToolTip;
 
     /// <summary>A session already in a window of its own has nowhere to be detached to.</summary>
     public bool CanDetach => !IsDetached;
@@ -161,7 +176,8 @@ internal sealed partial class SessionTabViewModel : ObservableObject, IDisposabl
     private void Refresh()
     {
         State = _session.State;
-        StatusBrushKey = BrushKeyFor(_session.State);
+        RestartPhase = _session.Restart?.Phase;
+        StatusBrushKey = _session.IsAwaitingRestart ? RetryingBrushKey : BrushKeyFor(_session.State);
         CountdownText = _session.NextRetryIn is { } remaining
             ? Text.Of(Strings.Session_Countdown, remaining.TotalSeconds.ToString("F0", CultureInfo.CurrentCulture))
             : "";
@@ -187,6 +203,7 @@ internal sealed partial class SessionTabViewModel : ObservableObject, IDisposabl
 
     private string DescribeState() => _session.State switch
     {
+        SessionState.Idle when _session.Restart is { } restart => DescribeRestart(restart),
         SessionState.Idle => _session.LastDisconnect is { IsError: false } ended
             ? Text.Of(Strings.Session_StateDisconnected, ended.Title)
             : Strings.Session_StateNotConnected,
@@ -203,6 +220,24 @@ internal sealed partial class SessionTabViewModel : ObservableObject, IDisposabl
         SessionState.Closed => Strings.Session_StateClosed,
         _ => _session.State.ToString(),
     };
+
+    private string DescribeRestart(RestartWatch restart) => restart.Phase switch
+    {
+        Core.Sessions.RestartPhase.Back when restart.BackAtUtc is { } back =>
+            Text.Of(Strings.Session_RestartBack, back.ToLocalTime().ToString("t", CultureInfo.CurrentCulture)),
+        Core.Sessions.RestartPhase.VpnDown => Text.Of(Strings.Session_RestartVpn, _session.Connection.VpnProfile?.Trim() ?? ""),
+        Core.Sessions.RestartPhase.Overdue => Text.Of(Strings.Session_RestartOverdue, SinceRestart(restart)),
+        _ => Text.Of(Strings.Session_RestartWaiting, SinceRestart(restart)),
+    };
+
+    /// <summary>Time since the restart, in whole minutes, and never « 0 min ».</summary>
+    private static string SinceRestart(RestartWatch restart)
+    {
+        int minutes = Math.Max(1, (int)(DateTime.UtcNow - restart.StartedUtc).TotalMinutes);
+        return minutes < 60
+            ? Text.Of(Strings.Session_RestartMinutes, minutes)
+            : Text.Of(Strings.Session_RestartHours, minutes / 60, minutes % 60);
+    }
 
     /// <summary>The disconnect family of the last drop, or <c>null</c> if the session never dropped.
     /// The shell picks the InfoBar severity from it.</summary>

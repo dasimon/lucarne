@@ -56,6 +56,22 @@ public static class DisconnectReason
             ? known
             : new DisconnectDescription(reason, DisconnectCategory.Unknown, $"Disconnected (code {reason})", true);
 
+    /// <summary>
+    /// The extended reason a server gives when it restarts. Absent from Microsoft's
+    /// <c>ExtendedDisconnectReasonCode</c> page; it is <c>ERRINFO_SERVER_REBOOT</c> (0x1A) in
+    /// FreeRDP's <c>error.h</c>, next to <c>ERRINFO_SERVER_SHUTDOWN</c> (0x19), and the control words
+    /// the two accordingly (seen in the field, 2026-11 and 2026-12).
+    /// </summary>
+    private const int ServerReboot = 26;
+
+    /// <summary>
+    /// Whether the session ended because the server is restarting, and can be expected back. A
+    /// server shutting down is not: nobody said it would return. Nor is a network drop, whatever
+    /// else it reports — it has its own retries.
+    /// </summary>
+    public static bool ServerRestarting(int reason, int extendedReason) =>
+        !Describe(reason).IsError && extendedReason == ServerReboot;
+
     private static Dictionary<int, DisconnectDescription> Build()
     {
         var table = new Dictionary<int, DisconnectDescription>();

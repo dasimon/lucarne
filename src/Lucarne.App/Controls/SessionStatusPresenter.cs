@@ -46,6 +46,13 @@ internal static class SessionStatusPresenter
                 // Freshly opened or freshly detached, nothing has happened yet.
                 break;
 
+            case SessionState.Idle when tab.RestartPhase is { } phase:
+                // A warning while the server is away, as for a retry: the notice stays, and is
+                // rewritten in place every minute instead of coming and going.
+                bar.Show(phase == RestartPhase.Back ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Warning,
+                    Text.Of(Strings.Session_DisconnectedTitle, tab.Title), tab.StateText);
+                break;
+
             case SessionState.Idle:
                 // disconnect.Title comes from Lucarne.Core and stays English in v1:
                 // only the wording around it is localised.

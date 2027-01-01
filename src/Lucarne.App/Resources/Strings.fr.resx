@@ -422,6 +422,30 @@
   <data name="Session_StateClosed" xml:space="preserve">
     <value>Fermée</value>
   </data>
+  <data name="Session_RestartWaiting" xml:space="preserve">
+    <value>Redémarrage en cours, depuis {0}</value>
+  </data>
+  <data name="Session_RestartOverdue" xml:space="preserve">
+    <value>Toujours pas revenu, depuis {0}</value>
+  </data>
+  <data name="Session_RestartBack" xml:space="preserve">
+    <value>Revenu à {0}</value>
+  </data>
+  <data name="Session_RestartVpn" xml:space="preserve">
+    <value>En attente du VPN « {0} »</value>
+  </data>
+  <data name="Session_RestartMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Session_RestartHours" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="Session_StopWaiting" xml:space="preserve">
+    <value>Ne plus attendre</value>
+  </data>
+  <data name="Session_StopWaitingToolTip" xml:space="preserve">
+    <value>Arrêter de surveiller le retour de ce serveur</value>
+  </data>
   <data name="Palette_Title" xml:space="preserve">
     <value>Palette de commandes</value>
   </data>
