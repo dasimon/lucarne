@@ -48,6 +48,7 @@ internal sealed partial class SessionTabViewModel : ObservableObject, IDisposabl
         CloseCommand = new RelayCommand(() => CloseRequested?.Invoke(this));
 
         _session.Changed += OnSessionChanged;
+        _session.RestartTicked += Refresh;
         Refresh();
     }
 
@@ -254,5 +255,6 @@ internal sealed partial class SessionTabViewModel : ObservableObject, IDisposabl
 
         _disposed = true;
         _session.Changed -= OnSessionChanged;
+        _session.RestartTicked -= Refresh;
     }
 }

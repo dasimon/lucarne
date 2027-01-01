@@ -1189,6 +1189,24 @@ namespace Lucarne.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The server is restarting. Lucarne will tell you when it is back..
+        /// </summary>
+        public static string Session_RestartWaitingNotice {
+            get {
+                return ResourceManager.GetString("Session_RestartWaitingNotice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The server has not come back yet. Lucarne is still watching for it..
+        /// </summary>
+        public static string Session_RestartOverdueNotice {
+            get {
+                return ResourceManager.GetString("Session_RestartOverdueNotice", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to {0} min.
         /// </summary>
         public static string Session_RestartMinutes {

@@ -31,11 +31,42 @@ public sealed class RestartWatchTests
         Assert.Equal([(145, RestartNotice.Back)], Play((20, S), (50, A), (80, S), (145, A)));
 
     [Fact]
-    public void A_port_that_never_went_silent_counts_as_back_after_ten_minutes()
+    public void A_port_that_never_went_silent_counts_as_back_after_thirty_minutes()
     {
-        Assert.Empty(Play((595, A)));
-        Assert.Equal([(600, RestartNotice.Back)], Play((600, A)));
-        Assert.Equal(T0.AddSeconds(600), _watch.BackAtUtc);
+        Assert.Empty(Play((1795, A)));
+        Assert.Equal([(1800, RestartNotice.Back)], Play((1800, A)));
+        Assert.Equal(T0.AddSeconds(1800), _watch.BackAtUtc);
+    }
+
+    [Fact]
+    public void A_server_slow_to_stop_is_not_back_while_it_installs_its_updates() =>
+        // Twelve minutes of answers before it stops, five of silence, then the return.
+        Assert.Equal([(1085, RestartNotice.Back)], Play((720, A), (1020, S), (1085, A)));
+
+    [Fact]
+    public void One_missed_answer_is_not_a_server_that_stopped() =>
+        Assert.Empty(Play((30, A), (35, S), (600, A)));
+
+    [Fact]
+    public void A_network_not_up_yet_after_waking_is_not_a_server_that_stopped()
+    {
+        Assert.Empty(Play((30, A)));
+
+        _second = 330;
+        Assert.Empty(Play((345, S), (600, A)));
+    }
+
+    [Fact]
+    public void A_tunnel_just_back_is_given_time_before_silence_counts() =>
+        Assert.Empty(Play((30, A), (60, V), (75, S), (600, A)));
+
+    [Fact]
+    public void A_restart_slept_through_is_over_once_the_server_answers_for_a_minute()
+    {
+        Assert.Empty(Play((30, A)));
+
+        _second = 3600;
+        Assert.Equal([(3665, RestartNotice.Back)], Play((3700, A)));
     }
 
     [Fact]

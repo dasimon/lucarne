@@ -111,8 +111,8 @@ internal sealed class RdpSession : IDisposable
     /// <summary>The watch over a server that is restarting; <c>null</c> when there is none.</summary>
     private RestartMonitor? _restart;
 
-    /// <summary>What <see cref="Changed"/> last let the windows draw of that watch.</summary>
-    private (RestartPhase Phase, int Minutes) _restartShown;
+    /// <summary>The phase <see cref="Changed"/> last reported of that watch.</summary>
+    private RestartPhase _restartShown;
 
     /// <summary>Set by <see cref="CancelReconnect"/>, cleared by the next attempt the user or the
     /// shell starts: until then a drop is final, even the one an attempt already in flight reports
@@ -228,8 +228,13 @@ internal sealed class RdpSession : IDisposable
     /// <summary>Raised once when the server is back, and once when it is late. UI thread.</summary>
     public event Action<RestartNotice>? RestartNoticed;
 
-    /// <summary>Raised on every state change, on every countdown tick, and when what there is to say
-    /// about a restarting server changes. UI thread.</summary>
+    /// <summary>Raised while the wait goes on, when only the time it has lasted has changed. Apart
+    /// from <see cref="Changed"/>, on which the windows rewrite their notice: once a minute, that
+    /// would bring back one the user closed, over whatever else the bar was saying. UI thread.</summary>
+    public event Action? RestartTicked;
+
+    /// <summary>Raised on every state change, on every countdown tick, and when the wait for a
+    /// restarting server changes phase. UI thread.</summary>
     public event Action? Changed;
 
     /// <summary>Raised when the hosting window should enter (true) or leave (false) full screen.</summary>
@@ -727,7 +732,7 @@ internal sealed class RdpSession : IDisposable
         StopRestartWatch();
         _restart = new RestartMonitor(() => DateTime.UtcNow, _vpnState,
             cancellation => PortProbe.AnswersAsync(Connection.Host, Connection.Port, RestartProbeTimeout, cancellation));
-        _restartShown = (_restart.Watch.Phase, 0);
+        _restartShown = _restart.Watch.Phase;
         ProbeLog.Write("session", $"'{Connection.Name}': the server is restarting; waiting for it");
         _restartTimer.Interval = _restart.Watch.Interval;
         _restartTimer.Start();
@@ -752,6 +757,7 @@ internal sealed class RdpSession : IDisposable
 
         try
         {
+            bool hadStopped = monitor.Watch.WentSilent;
             var notice = await monitor.StepAsync().ConfigureAwait(true);
             if (!ReferenceEquals(monitor, _restart))
             {
@@ -774,18 +780,24 @@ internal sealed class RdpSession : IDisposable
                 _restartTimer.Start();
             }
 
-            if (notice != RestartNotice.None)
+            if (watch.WentSilent && !hadStopped)
             {
-                ProbeLog.Write("session", $"'{Connection.Name}': restarted server: {notice}");
+                ProbeLog.Write("session", $"'{Connection.Name}': the server has stopped answering");
             }
 
-            // Only when there is something new to draw: the windows rewrite their notice on every
-            // Changed, and one every five seconds would wipe whatever else they were saying.
-            var shown = (watch.Phase, (int)(DateTime.UtcNow - watch.StartedUtc).TotalMinutes);
-            if (shown != _restartShown)
+            if (notice != RestartNotice.None)
             {
-                _restartShown = shown;
+                ProbeLog.Write("session", $"'{Connection.Name}': restarted server: {notice}{(watch.BackAtUtc is { } back ? $", answering since {back:HH:mm:ss}Z" : "")}");
+            }
+
+            if (watch.Phase != _restartShown)
+            {
+                _restartShown = watch.Phase;
                 Changed?.Invoke();
+            }
+            else
+            {
+                RestartTicked?.Invoke();
             }
 
             if (notice != RestartNotice.None)

@@ -38,6 +38,7 @@ public sealed class RestartMonitorTests : IDisposable
     public async Task A_server_that_stops_then_answers_for_a_minute_is_back()
     {
         await StepAsync(5, answers: false);
+        await StepAsync(5, answers: false);
         await StepAsync(5, answers: true);
 
         Assert.Equal(RestartNotice.Back, await StepAsync(60, answers: true));
@@ -58,6 +59,7 @@ public sealed class RestartMonitorTests : IDisposable
     [Fact]
     public async Task Nothing_is_said_once_disposed()
     {
+        await StepAsync(5, answers: false);
         await StepAsync(5, answers: false);
         await StepAsync(5, answers: true);
 

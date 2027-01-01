@@ -2150,6 +2150,8 @@ public partial class ShellWindow : Wpf.Ui.Controls.FluentWindow
             return;
         }
 
+        // Whatever was said before is out of date, shown again or not.
+        _restartNotifier.Clear(tab);
         var detached = _sessions.DetachedWindowOf(tab);
         if (detached?.IsActive ?? (IsActive && ReferenceEquals(tab, _sessions.Active)))
         {

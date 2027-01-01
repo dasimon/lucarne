@@ -434,6 +434,12 @@
   <data name="Session_RestartVpn" xml:space="preserve">
     <value>En attente du VPN « {0} »</value>
   </data>
+  <data name="Session_RestartWaitingNotice" xml:space="preserve">
+    <value>Le serveur redémarre. Lucarne vous préviendra à son retour.</value>
+  </data>
+  <data name="Session_RestartOverdueNotice" xml:space="preserve">
+    <value>Le serveur n'est pas encore revenu. Lucarne continue de le surveiller.</value>
+  </data>
   <data name="Session_RestartMinutes" xml:space="preserve">
     <value>{0} min</value>
   </data>
