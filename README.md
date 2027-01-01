@@ -7,25 +7,34 @@ credential vault backed by Windows DPAPI — built on the native Remote Desktop 
 control, so the RDP protocol itself is Microsoft's, not ours. The interface is available
 in English and French.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/main-window-dark.png">
+  <img src="docs/images/main-window-light.png" width="900" alt="Lucarne: workspaces, favorites and groups on the left, three session tabs on the right, one of them counting down to its next reconnection attempt">
+</picture>
+
+*The servers in these pictures are invented.*
+
 Lucarne was formerly called RemoteDeck. It is not affiliated with remotedeckapp.com.
 
-> Status: **pre-alpha**. What works: multi-session tabs, automatic reconnection,
-> dynamic resolution, a searchable connection pane with a right-click menu, an editor,
-> the credential vault, the command palette, connection import, detached session
-> windows with full screen per monitor, saved workspaces, and a fully translated
-> interface. See [`CHANGELOG.md`](CHANGELOG.md) for what each release contains.
+> See [`CHANGELOG.md`](CHANGELOG.md) for what each release contains.
 >
 > Automated tests cover `Lucarne.Core` and the repository's own conventions. The
 > WPF layer has no test project, so what you see on screen is verified by hand against
 > [`docs/manual-checklist.md`](docs/manual-checklist.md) — read that list before
 > trusting a feature in production.
 
-## Requirements
+## Install
 
-- Windows 10 20H2+ or Windows 11
-- .NET 10 SDK to build
+Download `Lucarne.exe` from the
+[latest release](https://github.com/dasimon/lucarne/releases/latest) and run it. It is one
+self-contained file for 64-bit Windows 10 20H2+ or Windows 11: no installer, and no .NET to
+install first. It is not code-signed, so Windows warns on first launch:
+[SmartScreen](#smartscreen) says what to check before running it. Later versions are offered
+[from inside Lucarne](#built-in-update).
 
 ## Build
+
+Building needs the .NET 10 SDK, and one tool from the Windows SDK, described below.
 
     dotnet build Lucarne.sln
     dotnet run --project tests/Lucarne.Core.Tests
@@ -76,14 +85,24 @@ see below.
 
 `Ctrl+K` opens a palette over everything, including a live remote desktop; so does the list
 button in the session bar, next to the diagnostics and credentials ones. Type a
-couple of letters and press `Enter`. One list holds three kinds of entry:
+couple of letters and press `Enter`.
 
-- **Commands** — *New connection*, *Import connections…*, *Manage credentials*,
-  *About Lucarne*, *Toggle the pane*, *Close session*, *Reconnect*, and — depending
-  on where you opened the palette from — *Detach current session* or *Reattach this
-  session to the main window*. With a connection selected in the pane: *Duplicate*,
-  *Edit* and *Delete connection*.
-- **Open tabs** — jump straight to a session you already have.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/command-palette-dark.png">
+  <img src="docs/images/command-palette-light.png" width="560" alt="The command palette with “sql” typed: two connections, a workspace and two open sessions match">
+</picture>
+
+One list holds four kinds of entry:
+
+- **Commands** — *New connection*, *Import connections…*, *Export the configuration…*,
+  *Import a configuration…*, *Manage credentials…*, *About Lucarne*, *Toggle connection
+  pane*, *Close current session*, *Reconnect current tab*, and — depending on where you
+  opened the palette from — *Detach current session* or *Reattach this session to the main
+  window*. With a connection selected in the pane: *Duplicate*, *Edit* and *Delete
+  connection*. The two settings are here too: *Reopen last session at startup* and *Check
+  for updates automatically*.
+- **Workspaces** — save the open sessions as one, then open, update or delete it.
+- **Open sessions** — jump straight to a session you already have.
 - **Every saved connection** — including the ones the search box is currently
   filtering out. Choosing one connects it, or brings its tab forward if it is
   already open.
@@ -140,7 +159,7 @@ the import leaves out. Then:
 
 ### Signing in with a web account (Entra)
 
-Tick **Use web account** on a connection and the session authenticates against Entra ID
+Tick **Use web account (experimental)** on a connection and the session authenticates against Entra ID
 instead of with a user name and password, the way `mstsc.exe` does. A credential
 attached to such a connection is ignored: no domain and no password reach the control.
 
@@ -263,8 +282,8 @@ window you can reach, not pixel accuracy.
 **Workspaces.** A workspace is a named set of the sessions you already have open —
 arranged, detached, full screen — so the whole thing comes back with one command
 instead of by hand every morning. Open the palette (`Ctrl+K`) → *Save layout as…*,
-give it a name, and leave *Connect automatically* ticked unless you only want the
-windows placed, not connected. There is no separate editor for a workspace: saving
+give it a name, and leave *Connect the sessions when the workspace opens* ticked unless
+you only want the windows placed, not connected. There is no separate editor for a workspace: saving
 over an existing name replaces it, after a confirmation, and that replacement is how
 a workspace changes.
 
@@ -439,10 +458,12 @@ it — the pane's width by dragging its edge, whether it is collapsed by `Ctrl+B
 window's size and position by moving it — and comes back because it was observed, not
 because it was configured.
 
-One setting is not like that: **reopening the last session at startup**, which is off
-until you turn it on from the palette (`Ctrl+K` → *Reopen the last session at startup*).
-It has no other surface, so the application says so at every launch it is on, and
-whether it reopened anything.
+Two settings are not like that, and both are switched from the palette (`Ctrl+K`):
+
+- ***Reopen last session at startup***, off until you turn it on. It has no other surface,
+  so the application says so at every launch it is on, and whether it reopened anything.
+- ***Check for updates automatically***, on until you turn it off; see
+  [Built-in update](#built-in-update).
 
 Three timings are **fixed and not configurable**: the reconnection schedule (five
 attempts, 2 s, 5 s, 10 s, 30 s, 60 s), the close protocol's budget (5 s per session,
