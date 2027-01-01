@@ -2,7 +2,7 @@
 
 All notable changes to Lucarne (formerly RemoteDeck) are recorded here. Dates are ISO 8601.
 
-## Unreleased
+## 1.2.6 — 2027-01-01
 
 The connection list gives its width to names, and a pass over every window.
 
