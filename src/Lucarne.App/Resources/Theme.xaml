@@ -131,6 +131,16 @@
         <Setter Property="Foreground" Value="{DynamicResource RdTextMuted}" />
     </Style>
 
+    <!-- An icon that is a tool and not the point of its bar: nothing at rest, a ground under the
+         pointer. Appearance="Transparent" alone is not that: measured on WPF-UI 4.3.0, it clears the
+         background and keeps the elevation stroke, so the "quiet" buttons were still drawn as boxes.
+         The size is the view's: a bar, a caption and a tab each have their own. -->
+    <Style x:Key="RdQuietButton" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource {x:Type ui:Button}}">
+        <Setter Property="Appearance" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
     <!-- A field that failed validation. Derived from WPF-UI's own style so the template stays; the
          InfoBar lists the reasons and this shows which field each one means. The attached
          property is Controls.Mark.Invalid; the editors bind it, one line per field. -->
@@ -169,8 +179,10 @@
          on a theme change, and a StaticResource here would keep the pill in the theme the
          application started in.
 
-         Radius 999 is the one metric outside the closed set of constraint 3, and it is the
-         plan's own exception: a pill is a pill at any height.
+         Radius 9 is the one metric outside the closed set of constraint 3, and it is the plan's own
+         exception: half the height the word gives the pill at RdFontSm. Not 999, which reads as "a
+         pill at any height" and is not: WPF clamps an oversized radius on each axis separately, so
+         it drew an ellipse.
          ============================================================================ -->
     <Style TargetType="{x:Type controls:StatusTag}">
         <!-- Foreground is the state colour, and everything in the template derives from it:
@@ -193,8 +205,8 @@
                              different opacities of the same colour, and neither may fade the
                              word — a single Border's Opacity would take its child down with it. -->
                         <Grid Margin="6,0,0,0">
-                            <Border CornerRadius="999" Background="{TemplateBinding Foreground}" Opacity="0.14" />
-                            <Border CornerRadius="999" BorderThickness="1"
+                            <Border CornerRadius="9" Background="{TemplateBinding Foreground}" Opacity="0.14" />
+                            <Border CornerRadius="9" BorderThickness="1"
                                     BorderBrush="{TemplateBinding Foreground}" Opacity="0.40" />
                             <TextBlock Margin="7,1,7,2"
                                        Text="{TemplateBinding Text}"

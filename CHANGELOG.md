@@ -2,6 +2,27 @@
 
 All notable changes to Lucarne (formerly RemoteDeck) are recorded here. Dates are ISO 8601.
 
+## Unreleased
+
+The connection list gives its width to names, and a pass over every window.
+
+- **Names before addresses**: a row shows the whole name first, then the address if there is room
+  to read it; the tooltip always has it. An address that only repeated the name still took its
+  share of the row, which cut names to `SRV-…` in a 300 px pane.
+- **No star on a favourite's row**: it is already under the *★ Favorites* header.
+- **Workspaces** use the same header and the same columns as the groups, and a long name is trimmed
+  with an ellipsis instead of pushing the number of connections out of the row.
+- **A session that is not connected** is shown on the window's own surface. In the light theme it
+  was a dark grey slab.
+- **State pills are pills**: they were drawn as ellipses.
+- **Icon buttons** lose the outline they kept in the session bar, the tabs, the detached windows and
+  the full-screen bar.
+- **French labels that were cut**: *Ouvrir le dossier des journaux* in About, and the required mark
+  of *Nom d'utilisateur* in the credential editor.
+- **Smaller alignments**: the password field is as tall as the others and its placeholder sits where
+  the typing starts, the favourite star is level with the name field, and the import window ends
+  with Close then Import, like the other dialogs.
+
 ## 1.2.5 — 2026-12-23
 
 Importing a configuration no longer decides where a saved password goes.

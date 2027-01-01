@@ -38,7 +38,8 @@ public sealed class ThemeTests
     {
         // Three sizes in the sheet; a view names one. Fourteen literals said the same three
         // numbers fourteen times before the tokens existed, and the fifteenth would have been 13.
-        var literal = new Regex(@"FontSize\s*=\s*""[0-9.]+""", RegexOptions.Compiled);
+        // Both spellings: a style's setter hid a literal 12 from the attribute form until 2027-01-01.
+        var literal = new Regex(@"FontSize""?\s*(?:=|Value=)\s*""[0-9.]+""", RegexOptions.Compiled);
         var offenders = Views()
             .SelectMany(path => literal.Matches(File.ReadAllText(path))
                 .Select(m => $"{Path.GetRelativePath(RepoFiles.Root, path)}: {m.Value}"))

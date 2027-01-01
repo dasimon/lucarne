@@ -63,16 +63,14 @@
         </Style>
 
         <!-- BasedOn is not decoration: an explicit Style replaces the implicit one the WPF-UI
-             dictionary supplies, so without it the button falls back to the plain WPF template —
+             dictionary supplies, which RdQuietButton derives from, so without it the button falls back to the plain WPF template —
              Appearance stops meaning anything and the Icon is never rendered, which is a row of
              blank rectangles on the bar. -->
-        <Style x:Key="BarButtonStyle" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+        <Style x:Key="BarButtonStyle" TargetType="ui:Button" BasedOn="{StaticResource RdQuietButton}">
             <Setter Property="Width" Value="32" />
             <Setter Property="Height" Value="{StaticResource RdControlHeight}" />
-            <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="2,0,0,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Appearance" Value="Transparent" />
         </Style>
     </ui:FluentWindow.Resources>
 

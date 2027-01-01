@@ -108,8 +108,14 @@ proven; what remains yours is whether the French **reads** well and fits its con
       redirected devices, advanced settings), and the line follows every change at once.
 - [ ] Unfold every section on a 1366×768 screen (or 1080p at 150 %): the window moves up as
       it grows, never past the bottom of the work area, and *Save* stays reachable.
-- [ ] A saved connection reappears in the pane immediately, in the right group, with the
-      star set if the header's star was on.
+- [ ] A saved connection reappears in the pane immediately, in the right group, or under
+      *★ Favorites* if the header's star was on. The row itself carries no star.
+- [ ] **Names before addresses.** Drag the splitter from wide to its minimum: the address is
+      trimmed, then disappears, before the name loses a letter, and the row's tooltip still gives
+      it. Open a session: the state pill takes the address's room first, not the name's.
+- [ ] **Quiet buttons.** The icon buttons of the session bar, the tabs' cross, a detached window's
+      caption and the full-screen bar have no outline at rest and a ground under the pointer, in
+      both themes.
 - [ ] **Group colours.** Every row of a group carries the same coloured badge, the group's
       header shows the same colour as a square, and the editor's badge takes it as the group is
       typed. *Favorites* and *Ungrouped* headers have no square; a connection with no group has

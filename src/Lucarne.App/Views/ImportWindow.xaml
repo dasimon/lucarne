@@ -3,7 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:res="clr-namespace:Lucarne.App.Resources"
-                 Title="{x:Static res:Strings.Import_Title}" Width="820" Height="600" MinWidth="640" MinHeight="440"
+                 Title="{x:Static res:Strings.Import_Title}" Width="820" Height="600" MinWidth="700" MinHeight="440"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round"
                  WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <Grid>
@@ -72,13 +72,17 @@
             </ui:ListView>
         </Grid>
 
-        <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="16,12,16,16">
+        <!-- On the left what acts on the list, on the right what ends the window, the primary action
+             last: the order of every other dialog. -->
+        <DockPanel Grid.Row="5" Margin="16,12,16,16" LastChildFill="False">
             <ui:Button Content="{x:Static res:Strings.Import_SelectAllNew}" Icon="{ui:SymbolIcon CheckboxChecked24}" Margin="0,0,8,0" Click="OnSelectAllNew" />
             <ui:Button Content="{x:Static res:Strings.Import_Clear}" Icon="{ui:SymbolIcon Broom24}" Margin="0,0,8,0" Click="OnClear" />
-            <ui:Button x:Name="ImportButton" Appearance="Primary" Icon="{ui:SymbolIcon ArrowImport24}"
-                       Margin="0,0,8,0" Content="{Binding ImportButtonText}" IsEnabled="{Binding CanImport}"
-                       Click="OnImport" />
-            <ui:Button Content="{x:Static res:Strings.Import_Close}" Click="OnClose" IsCancel="True" />
-        </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <ui:Button Content="{x:Static res:Strings.Import_Close}" Margin="0,0,8,0" Click="OnClose" IsCancel="True" />
+                <ui:Button x:Name="ImportButton" Appearance="Primary" Icon="{ui:SymbolIcon ArrowImport24}"
+                           Content="{Binding ImportButtonText}" IsEnabled="{Binding CanImport}"
+                           Click="OnImport" />
+            </StackPanel>
+        </DockPanel>
     </Grid>
 </ui:FluentWindow>
