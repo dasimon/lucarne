@@ -2,6 +2,17 @@
 
 All notable changes to Lucarne (formerly RemoteDeck) are recorded here. Dates are ISO 8601.
 
+## Unreleased
+
+Lucarne says when a server you restarted is back.
+
+- **A restarting server is waited for**: the tab says since when, and a Windows notification tells
+  you once the server answers again. A click on it opens the session. Nothing reopens by itself.
+- **A server that does not come back** is announced too, once, after 30 minutes. Lucarne goes on
+  watching it for a day, or until *Stop waiting*.
+- The wait only checks that the Remote Desktop port answers, for a whole minute: no credential is
+  sent and no session is opened. A server that is shut down is not waited for.
+
 ## 1.2.6 — 2027-01-01
 
 The connection list gives its width to names, and a pass over every window.

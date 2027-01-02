@@ -120,4 +120,12 @@ public sealed class DisconnectReasonTests
         Assert.NotEqual(DisconnectCategory.Unknown, described.Category);
         Assert.False(string.IsNullOrWhiteSpace(described.Title), $"code {reason} has no title");
     }
+
+    [Theory]
+    [InlineData(3, 26, true)]     // restart
+    [InlineData(3, 25, false)]    // shutdown
+    [InlineData(3, 0, false)]
+    [InlineData(264, 26, false)]  // a network drop keeps its five retries
+    public void Only_a_restart_ordered_on_the_server_is_watched(int reason, int extended, bool expected) =>
+        Assert.Equal(expected, DisconnectReason.ServerRestarting(reason, extended));
 }

@@ -25,7 +25,8 @@ public partial class SessionScene : System.Windows.Controls.UserControl
     /// included; the scene only asks.</summary>
     internal event Action? ReconnectRequested;
 
-    /// <summary>Raised by <em>Cancel</em> while a retry is pending.</summary>
+    /// <summary>Raised by <em>Cancel</em> while a retry is pending, and by <em>Stop waiting</em>
+    /// while the server is restarting.</summary>
     internal event Action? CancelRequested;
 
     /// <summary>
@@ -48,6 +49,8 @@ public partial class SessionScene : System.Windows.Controls.UserControl
         CancelRetryButton.Visibility = live && tab.CanCancelRetry
             ? Visibility.Visible
             : Visibility.Collapsed;
+        CancelRetryButton.Content = tab.CancelRetryLabel;
+        CancelRetryButton.ToolTip = tab.CancelRetryToolTip;
         Visibility = Visibility.Visible;
     }
 

@@ -150,6 +150,9 @@ public partial class ShellWindow : Wpf.Ui.Controls.FluentWindow
     /// <summary>Keeps the pane's VPN tags current. Null without a pane.</summary>
     private VpnMonitor? _vpnMonitor;
 
+    /// <summary>Windows notifications about servers that restarted, keyed by tab.</summary>
+    private readonly RestartNotifier _restartNotifier = new();
+
     private bool _settingsSaved;
     private bool _closeInProgress;
     /// <summary>Armed with the graceful close; held here so its timer lives as long as the process.</summary>
@@ -2137,6 +2140,45 @@ public partial class ShellWindow : Wpf.Ui.Controls.FluentWindow
     }
 
     /// <summary>
+    /// Says, outside Lucarne, that a server is back from its restart or is late. Whoever restarted it
+    /// is doing something else by then; someone already looking at the tab has read it there.
+    /// </summary>
+    private void NotifyRestart(SessionTabViewModel tab, RestartNotice notice)
+    {
+        if (_closeInProgress || !_sessions.Tabs.Contains(tab))
+        {
+            return;
+        }
+
+        // Whatever was said before is out of date, shown again or not.
+        _restartNotifier.Clear(tab);
+        var detached = _sessions.DetachedWindowOf(tab);
+        if (detached?.IsActive ?? (IsActive && ReferenceEquals(tab, _sessions.Active)))
+        {
+            return;
+        }
+
+        if (notice == RestartNotice.Back)
+        {
+            _restartNotifier.Show(tab, Text.Of(Strings.Notice_BackTitle, tab.Title), Strings.Notice_BackMessage, () =>
+            {
+                GoToSession(tab);
+                if (tab.CanReconnect)
+                {
+                    ReconnectTab(tab);
+                }
+            });
+        }
+        else
+        {
+            _restartNotifier.Show(tab, Text.Of(Strings.Notice_OverdueTitle, tab.Title), Strings.Notice_OverdueMessage,
+                () => GoToSession(tab));
+        }
+
+        RestartNotifier.Flash(detached ?? (Window)this);
+    }
+
+    /// <summary>
     /// Opens a tab for <paramref name="connection"/> and, when <paramref name="start"/>, starts the
     /// session. Awaitable, which <see cref="OnConnectRequested"/> cannot be: mounting a workspace
     /// connects in series, and a series needs somewhere to wait.
@@ -2159,6 +2201,7 @@ public partial class ShellWindow : Wpf.Ui.Controls.FluentWindow
                 () => VpnGate.State(connection));
             var tab = _sessions.Open(session);
             session.SpanAllMonitorsRequested += () => SpanAllMonitors(tab);
+            session.RestartNoticed += notice => NotifyRestart(tab, notice);
             UpdateSessionsArea();
 
             // StartAsync creates the OCX, and an AxHost only produces its COM object once it owns a
@@ -2444,6 +2487,12 @@ public partial class ShellWindow : Wpf.Ui.Controls.FluentWindow
         // Before the early return: a background tab losing its connection still has to change the
         // pill on its row, even though it changes nothing in the session bar.
         _list?.RefreshStatuses();
+
+        if (tab.RestartPhase is null)
+        {
+            // Reconnected, given up on or closing: its notification has nothing left to say.
+            _restartNotifier.Clear(tab);
+        }
 
         if (!ReferenceEquals(tab, _sessions.Active))
         {
@@ -3266,6 +3315,7 @@ public partial class ShellWindow : Wpf.Ui.Controls.FluentWindow
             // call site, which is what makes the snapshot a clean-close-only affair.
             CaptureLastSession();
             SaveSettings();
+            _restartNotifier.Dispose();
 
             // NetworkChange is static: an unsubscribed handler keeps this window reachable from it.
             if (_vpnMonitor is { } monitor)

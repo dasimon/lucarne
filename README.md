@@ -341,6 +341,14 @@ unresolvable host name, a certificate failure or a licensing failure. Those stop
 the first attempt with the reason spelled out, a *Reconnect* button and *Copy
 diagnostics*.
 
+**A server that restarts.** When the server itself ends the session to restart, Lucarne
+waits for it instead: the tab says since when, and a Windows notification tells you once
+Remote Desktop has answered for a whole minute. A click on the notification, or on its
+icon next to the clock, opens the session; nothing reopens by itself. Still no answer
+after 30 minutes, and you are told that too, once. The wait sends no credential, pauses
+while the VPN the connection needs is down, and ends after a day, with *Stop waiting*, or
+when Lucarne closes. A server that is shut down is not waited for.
+
 **Dynamic resolution.** Connections in *Dynamic* display mode resize the remote
 desktop to match the window: resize or maximise, and after a short pause the remote
 resolution follows, sharp, instead of being stretched. Against a server that refuses

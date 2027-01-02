@@ -46,6 +46,18 @@ internal static class SessionStatusPresenter
                 // Freshly opened or freshly detached, nothing has happened yet.
                 break;
 
+            case SessionState.Idle when tab.RestartPhase is { } phase:
+                // Written once per phase, so without the time it has lasted: the scene says it.
+                var (severity, message) = phase switch
+                {
+                    RestartPhase.Back => (Wpf.Ui.Controls.InfoBarSeverity.Success, tab.StateText),
+                    RestartPhase.Overdue => (Wpf.Ui.Controls.InfoBarSeverity.Warning, Strings.Session_RestartOverdueNotice),
+                    RestartPhase.VpnDown => (Wpf.Ui.Controls.InfoBarSeverity.Informational, tab.StateText),
+                    _ => (Wpf.Ui.Controls.InfoBarSeverity.Informational, Strings.Session_RestartWaitingNotice),
+                };
+                bar.Show(severity, Text.Of(Strings.Session_DisconnectedTitle, tab.Title), message);
+                break;
+
             case SessionState.Idle:
                 // disconnect.Title comes from Lucarne.Core and stays English in v1:
                 // only the wording around it is localised.

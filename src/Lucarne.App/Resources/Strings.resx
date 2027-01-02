@@ -422,6 +422,48 @@
   <data name="Session_StateClosed" xml:space="preserve">
     <value>Closed</value>
   </data>
+  <data name="Session_RestartWaiting" xml:space="preserve">
+    <value>Restarting for {0}</value>
+  </data>
+  <data name="Session_RestartOverdue" xml:space="preserve">
+    <value>Still not back after {0}</value>
+  </data>
+  <data name="Session_RestartBack" xml:space="preserve">
+    <value>Back at {0}</value>
+  </data>
+  <data name="Session_RestartVpn" xml:space="preserve">
+    <value>Waiting for the VPN “{0}”</value>
+  </data>
+  <data name="Session_RestartWaitingNotice" xml:space="preserve">
+    <value>The server is restarting. Lucarne will tell you when it is back.</value>
+  </data>
+  <data name="Session_RestartOverdueNotice" xml:space="preserve">
+    <value>The server has not come back yet. Lucarne is still watching for it.</value>
+  </data>
+  <data name="Session_RestartMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Session_RestartHours" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="Session_StopWaiting" xml:space="preserve">
+    <value>Stop waiting</value>
+  </data>
+  <data name="Session_StopWaitingToolTip" xml:space="preserve">
+    <value>Stop watching for this server to come back</value>
+  </data>
+  <data name="Notice_BackTitle" xml:space="preserve">
+    <value>{0} is back</value>
+  </data>
+  <data name="Notice_BackMessage" xml:space="preserve">
+    <value>Click to open the session.</value>
+  </data>
+  <data name="Notice_OverdueTitle" xml:space="preserve">
+    <value>{0} is not back</value>
+  </data>
+  <data name="Notice_OverdueMessage" xml:space="preserve">
+    <value>No answer for 30 minutes.</value>
+  </data>
   <data name="Palette_Title" xml:space="preserve">
     <value>Command palette</value>
   </data>

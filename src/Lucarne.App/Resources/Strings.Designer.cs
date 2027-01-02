@@ -1153,6 +1153,132 @@ namespace Lucarne.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Restarting for {0}.
+        /// </summary>
+        public static string Session_RestartWaiting {
+            get {
+                return ResourceManager.GetString("Session_RestartWaiting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Still not back after {0}.
+        /// </summary>
+        public static string Session_RestartOverdue {
+            get {
+                return ResourceManager.GetString("Session_RestartOverdue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Back at {0}.
+        /// </summary>
+        public static string Session_RestartBack {
+            get {
+                return ResourceManager.GetString("Session_RestartBack", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for the VPN “{0}”.
+        /// </summary>
+        public static string Session_RestartVpn {
+            get {
+                return ResourceManager.GetString("Session_RestartVpn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The server is restarting. Lucarne will tell you when it is back..
+        /// </summary>
+        public static string Session_RestartWaitingNotice {
+            get {
+                return ResourceManager.GetString("Session_RestartWaitingNotice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The server has not come back yet. Lucarne is still watching for it..
+        /// </summary>
+        public static string Session_RestartOverdueNotice {
+            get {
+                return ResourceManager.GetString("Session_RestartOverdueNotice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} min.
+        /// </summary>
+        public static string Session_RestartMinutes {
+            get {
+                return ResourceManager.GetString("Session_RestartMinutes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} h {1} min.
+        /// </summary>
+        public static string Session_RestartHours {
+            get {
+                return ResourceManager.GetString("Session_RestartHours", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop waiting.
+        /// </summary>
+        public static string Session_StopWaiting {
+            get {
+                return ResourceManager.GetString("Session_StopWaiting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stop watching for this server to come back.
+        /// </summary>
+        public static string Session_StopWaitingToolTip {
+            get {
+                return ResourceManager.GetString("Session_StopWaitingToolTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is back.
+        /// </summary>
+        public static string Notice_BackTitle {
+            get {
+                return ResourceManager.GetString("Notice_BackTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Click to open the session..
+        /// </summary>
+        public static string Notice_BackMessage {
+            get {
+                return ResourceManager.GetString("Notice_BackMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is not back.
+        /// </summary>
+        public static string Notice_OverdueTitle {
+            get {
+                return ResourceManager.GetString("Notice_OverdueTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No answer for 30 minutes..
+        /// </summary>
+        public static string Notice_OverdueMessage {
+            get {
+                return ResourceManager.GetString("Notice_OverdueMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Command palette.
         /// </summary>
         public static string Palette_Title {

@@ -280,6 +280,25 @@ probe has not been run. The lot is not closed until this section is.
       display mode, control version, state, attempts, disconnect code, category,
       meaning, extended reason, Windows wording, SmartSizing status, UTC timestamp.
 
+### A server that restarts
+
+- [ ] **Restart a server** from its session, then work in another application: the tab goes
+      amber and says *Restarting for n min*; once the server is up, a Windows notification
+      says it is back and the tab says *Back at hh:mm*. The time is the first answer, about a
+      minute before the notification.
+- [ ] **Click the notification**: Lucarne comes forward on that tab and the session opens.
+- [ ] Let the notification go, then **click its icon** next to the clock: same result. (A click
+      in the notification centre does nothing: Windows sends none for this kind of notification.)
+- [ ] **Two servers** restarted together: each notification opens its own.
+- [ ] A **detached** session: its own window comes forward.
+- [ ] A session in **full screen** when the other server comes back: note whether the
+      notification shows, and that the taskbar button is flashing on the way out.
+- [ ] *Stop waiting*: the tab says *Disconnected*, and nothing is announced later.
+- [ ] *Reconnect*, or closing the tab, after the notification: its icon goes.
+- [ ] **Drop the VPN** the connection needs during the wait: the tab says it is waiting for it,
+      and goes on once the tunnel is back. Lucarne does not raise it.
+- [ ] **Shut a server down** instead: *Disconnected*, no wait, no notification.
+
 ### Closing
 
 - [ ] `Ctrl+W` closes the active tab; the neighbouring tab becomes active and its
