@@ -93,8 +93,13 @@ public sealed class RestartWatch(DateTime startedUtc)
     /// confirmation is Lucarne's delay, not the server's.</summary>
     public DateTime? BackAtUtc { get; private set; }
 
-    /// <summary>Time to leave before the next probe.</summary>
-    public TimeSpan Interval => _probed < Late ? TimeSpan.FromSeconds(5) : TimeSpan.FromSeconds(30);
+    /// <summary>Time to leave before the next probe. Short until the server has been seen to stop: a
+    /// virtual machine can be back after some ten seconds of silence, which has to hold two
+    /// probes.</summary>
+    public TimeSpan Interval =>
+        _probed >= Late ? TimeSpan.FromSeconds(30)
+        : WentSilent ? TimeSpan.FromSeconds(5)
+        : TimeSpan.FromSeconds(1);
 
     /// <summary>Takes one probe into account and returns what to tell the user about it.</summary>
     public RestartNotice Observe(DateTime nowUtc, ProbeOutcome outcome)

@@ -111,6 +111,9 @@ internal sealed class RdpSession : IDisposable
     /// <summary>The watch over a server that is restarting; <c>null</c> when there is none.</summary>
     private RestartMonitor? _restart;
 
+    /// <summary>What the last probe of that server found; <c>null</c> before the first.</summary>
+    private bool? _restartAnswers;
+
     /// <summary>The phase <see cref="Changed"/> last reported of that watch.</summary>
     private RestartPhase _restartShown;
 
@@ -731,11 +734,26 @@ internal sealed class RdpSession : IDisposable
     {
         StopRestartWatch();
         _restart = new RestartMonitor(() => DateTime.UtcNow, _vpnState,
-            cancellation => PortProbe.AnswersAsync(Connection.Host, Connection.Port, RestartProbeTimeout, cancellation));
+            ProbeRestartAsync);
+        _restartAnswers = null;
         _restartShown = _restart.Watch.Phase;
         ProbeLog.Write("session", $"'{Connection.Name}': the server is restarting; waiting for it");
         _restartTimer.Interval = _restart.Watch.Interval;
         _restartTimer.Start();
+    }
+
+    /// <summary>One probe of the server. What changed since the last one goes to the log: how long a
+    /// server stays silent is what the pace of the watch rests on.</summary>
+    private async Task<bool> ProbeRestartAsync(CancellationToken cancellation)
+    {
+        bool answers = await PortProbe.AnswersAsync(Connection.Host, Connection.Port, RestartProbeTimeout, cancellation).ConfigureAwait(true);
+        if (!cancellation.IsCancellationRequested && answers != _restartAnswers)
+        {
+            _restartAnswers = answers;
+            ProbeLog.Write("session", $"'{Connection.Name}': restart probe: {(answers ? "answers" : "no answer")}");
+        }
+
+        return answers;
     }
 
     private void StopRestartWatch()

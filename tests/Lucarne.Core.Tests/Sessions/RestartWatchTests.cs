@@ -47,6 +47,41 @@ public sealed class RestartWatchTests
     public void One_missed_answer_is_not_a_server_that_stopped() =>
         Assert.Empty(Play((30, A), (35, S), (600, A)));
 
+    /// <summary>A virtual machine restarts that fast. The silence is placed at every moment of the
+    /// pace, and each probe takes the three seconds a silent server costs.</summary>
+    [Fact]
+    public void A_server_silent_for_ten_seconds_is_seen_to_stop_whenever_it_does()
+    {
+        List<double> missed = [];
+        for (double stops = 30; stops < 40; stops += 0.25)
+        {
+            var watch = new RestartWatch(T0);
+            for (double now = 0; now < 90;)
+            {
+                now += watch.Interval.TotalSeconds;
+                bool down = now >= stops && now < stops + 10;
+                bool answers = !down || now + 3 >= stops + 10;
+                now = !down ? now : answers ? stops + 10 : now + 3;
+                watch.Observe(T0.AddSeconds(now), answers ? A : S);
+            }
+
+            if (!watch.WentSilent)
+            {
+                missed.Add(stops);
+            }
+        }
+
+        Assert.Empty(missed);
+    }
+
+    [Fact]
+    public void Once_it_has_stopped_the_server_is_asked_less_often()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(1), _watch.Interval);
+        Play((10, S));
+        Assert.Equal(TimeSpan.FromSeconds(5), _watch.Interval);
+    }
+
     [Fact]
     public void A_network_not_up_yet_after_waking_is_not_a_server_that_stopped()
     {
@@ -72,7 +107,6 @@ public sealed class RestartWatchTests
     [Fact]
     public void Thirty_minutes_without_an_answer_is_said_once_and_the_watch_goes_on()
     {
-        Assert.Equal(TimeSpan.FromSeconds(5), _watch.Interval);
         Assert.Equal([(1800, RestartNotice.Overdue)], Play((1860, S)));
         Assert.Equal(RestartPhase.Overdue, _watch.Phase);
         Assert.Equal(TimeSpan.FromSeconds(30), _watch.Interval);
@@ -126,7 +160,8 @@ public sealed class RestartWatchTests
         Assert.Equal(RestartPhase.Back, _watch.Phase);
     }
 
-    /// <summary>Observes at the watch's own pace up to each second, and returns what it said.</summary>
+    /// <summary>Observes every five seconds, or at the watch's own pace when that is slower, up to
+    /// each second, and returns what it said.</summary>
     private List<(int At, RestartNotice Notice)> Play(params (int Until, ProbeOutcome Outcome)[] segments)
     {
         List<(int, RestartNotice)> said = [];
@@ -134,7 +169,7 @@ public sealed class RestartWatchTests
         {
             while (_second < until)
             {
-                _second += (int)_watch.Interval.TotalSeconds;
+                _second += Math.Max(5, (int)_watch.Interval.TotalSeconds);
                 if (_watch.Observe(T0.AddSeconds(_second), outcome) is var notice and not RestartNotice.None)
                 {
                     said.Add((_second, notice));
